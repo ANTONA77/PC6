@@ -322,14 +322,12 @@ pub(crate) fn create(library: ffx::Library, desc: *const u8) -> (Context, u32) {
     } else {
         None
     };
-    if version.is_some() {
-        if let Some(ref mut ov) = override_desc {
-            version_desc.header.next = &mut ov.header;
-        }
-        backend.header.next = &mut version_desc.header;
-    } else if let Some(ref mut ov) = override_desc {
-        backend.header.next = &mut ov.header;
-    }
+    link_create_chain(
+        &mut backend.header,
+        &mut version_desc.header,
+        version.is_some(),
+        override_desc.as_mut().map(|ov| &mut ov.header),
+    );
     let mut create = CreateUpscale {
         header: Header { kind: ffx::CREATE_UPSCALE, next: &mut backend.header },
         flags: if library == ffx::Library::Amd && without_auto_exposure() {
@@ -352,7 +350,18 @@ pub(crate) fn create(library: ffx::Library, desc: *const u8) -> (Context, u32) {
     memory("right before the upscaler's FidelityFX context is made");
     // SAFETY: the runtime's call with a chain of our descriptions, alive
     // for the call.
-    let result = unsafe { (api.create)(&mut context, &mut create.header, std::ptr::null()) };
+    let mut result = unsafe { (api.create)(&mut context, &mut create.header, std::ptr::null()) };
+    if (result != ffx::OK || context.is_null()) && override_desc.is_some() {
+        tracing::warn!(
+            result,
+            requested = env_version.as_deref().map(str::trim).unwrap_or(""),
+            "FSR: pinned upscaler version (LARP_FSR_VERSION) was refused; retrying with the runtime's default"
+        );
+        context = std::ptr::null_mut();
+        link_create_chain(&mut backend.header, &mut version_desc.header, version.is_some(), None);
+        // SAFETY: same description chain with the override node unlinked, alive for the call.
+        result = unsafe { (api.create)(&mut context, &mut create.header, std::ptr::null()) };
+    }
     memory("right after the upscaler's FidelityFX context is made");
     if result != ffx::OK || context.is_null() {
         return refused("the runtime refused it", result);
@@ -582,6 +591,31 @@ pub(crate) fn report(frames: f64) -> String {
 }
 
 
+/// Links `backend` -> optional `version_desc` -> optional `override_header` for `api.create`,
+/// clearing trailing `next` pointers so unlinking on fallback retry leaves no dangling link.
+fn link_create_chain(
+    backend: &mut Header,
+    version_desc: &mut Header,
+    has_version: bool,
+    override_header: Option<&mut Header>,
+) {
+    backend.next = std::ptr::null_mut();
+    version_desc.next = std::ptr::null_mut();
+    let ov_ptr = match override_header {
+        Some(ov) => {
+            ov.next = std::ptr::null_mut();
+            ov as *mut Header
+        }
+        None => std::ptr::null_mut(),
+    };
+    if has_version {
+        version_desc.next = ov_ptr;
+        backend.next = version_desc as *mut Header;
+    } else {
+        backend.next = ov_ptr;
+    }
+}
+
 #[derive(Debug, PartialEq, Eq)]
 enum VersionOverride<'a> {
     None,
@@ -626,8 +660,8 @@ fn resolve_version_override<'a>(
 #[cfg(test)]
 mod tests {
     use super::{
-        REQUIRED, RESOURCE_COUNT, VersionOverride, ffx, missing_slots, parse_pre_exposure,
-        parse_without_auto_exposure, resolve_version_override,
+        Header, REQUIRED, RESOURCE_COUNT, VersionOverride, ffx, link_create_chain, missing_slots,
+        parse_pre_exposure, parse_without_auto_exposure, resolve_version_override,
     };
 
     #[test]
@@ -638,6 +672,33 @@ mod tests {
             let expected: Vec<_> = [0, 1, 2, 6].into_iter().filter(|&i| host[i].is_none()).collect();
             assert_eq!(missing_slots(&host, &mut slots), expected, "presence mask {mask:#09b}");
         }
+    }
+
+    #[test]
+    fn create_chain_links_and_unlinks_override_cleanly() {
+        let mut backend = Header::new(ffx::CREATE_BACKEND_DX12);
+        let mut version = Header::new(ffx::CREATE_UPSCALE_VERSION);
+        let mut ov = Header::new(ffx::OVERRIDE_VERSION);
+
+        // With title version + override: backend -> version -> ov -> null
+        link_create_chain(&mut backend, &mut version, true, Some(&mut ov));
+        assert_eq!(backend.next, &mut version as *mut Header);
+        assert_eq!(version.next, &mut ov as *mut Header);
+        assert!(ov.next.is_null());
+
+        // Retry unpinned with title version: backend -> version -> null
+        link_create_chain(&mut backend, &mut version, true, None);
+        assert_eq!(backend.next, &mut version as *mut Header);
+        assert!(version.next.is_null());
+
+        // Without title version + override: backend -> ov -> null
+        link_create_chain(&mut backend, &mut version, false, Some(&mut ov));
+        assert_eq!(backend.next, &mut ov as *mut Header);
+        assert!(ov.next.is_null());
+
+        // Retry unpinned without title version: backend -> null
+        link_create_chain(&mut backend, &mut version, false, None);
+        assert!(backend.next.is_null());
     }
 
     #[test]
