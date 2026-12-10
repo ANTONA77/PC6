@@ -6,6 +6,14 @@
         "en-GB"
     ],
     "messages": {
+        "controls.bind.right_stick_down.about": "Right stick down while the mouse is idle (camera, minigames). Mouse & keyboard mode only.",
+        "controls.bind.right_stick_down.label": "Right Stick Down",
+        "controls.bind.right_stick_left.about": "Right stick left while the mouse is idle (camera, minigames). Mouse & keyboard mode only.",
+        "controls.bind.right_stick_left.label": "Right Stick Left",
+        "controls.bind.right_stick_right.about": "Right stick right while the mouse is idle (camera, minigames). Mouse & keyboard mode only.",
+        "controls.bind.right_stick_right.label": "Right Stick Right",
+        "controls.bind.right_stick_up.about": "Right stick up while the mouse is idle (camera, minigames). Mouse & keyboard mode only.",
+        "controls.bind.right_stick_up.label": "Right Stick Up",
         "advisor.nv_heap_fix": "[advisor] Fix once from an Administrator PowerShell: {0}",
         "advisor.nv_heap_warn": "[advisor] NVIDIA shader heap is at default 512 MiB (can cause 0x887A0005 Device Lost crashes).",
         "advisor.ram_below_rated": "[advisor] Desktop RAM is running at {0} MT/s (rated {1} MT/s — XMP/EXPO appears off in BIOS).",
