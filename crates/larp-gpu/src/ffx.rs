@@ -78,7 +78,7 @@ pub const STATE_COMPUTE_READ: u32 = 1 << 2;
 pub const STATE_PIXEL_COMPUTE_READ: u32 = (1 << 3) | (1 << 2);
 
 /// `ffxOverrideVersion`: forces a specific FidelityFX provider version ID
-/// (e.g. forcing FSR 3.1.x vs FSR 4 via `LARP_FSR_VERSION=3`).
+/// (AMD FidelityFX only, e.g. forcing FSR 3.1.x vs FSR 4 via `LARP_FSR_VERSION=3`).
 #[repr(C)]
 pub struct OverrideVersion {
     pub header: Header,

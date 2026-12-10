@@ -290,24 +290,38 @@ pub(crate) fn create(library: ffx::Library, desc: *const u8) -> (Context, u32) {
     let Some(mut backend) = ffx::backend() else { return refused("no host device", ffx::ERROR) };
     let version = title_version(desc);
     let mut version_desc = UpscaleVersion { header: Header::new(ffx::CREATE_UPSCALE_VERSION), version: version.unwrap_or(0) };
-    let mut override_desc = (library == ffx::Library::Amd)
+    let env_version = (library == ffx::Library::Amd)
         .then(|| std::env::var("LARP_FSR_VERSION").ok())
-        .flatten()
-        .and_then(|want| {
-            let available = ffx::versions(library, ffx::CREATE_UPSCALE);
-            match_version_override(&want, &available).map(|(id, selected)| {
+        .flatten();
+    let mut override_desc = if let Some(ref want) = env_version {
+        let available = ffx::versions(library, ffx::CREATE_UPSCALE);
+        match resolve_version_override(library, Some(want.as_str()), &available) {
+            VersionOverride::Matched { id, selected } => {
                 tracing::info!(
                     requested = want.trim(),
                     selected = %selected,
                     id = format_args!("{id:#x}"),
                     "FSR: overriding upscaler version (LARP_FSR_VERSION)"
                 );
-                ffx::OverrideVersion {
+                Some(ffx::OverrideVersion {
                     header: Header::new(ffx::OVERRIDE_VERSION),
                     version_id: id,
-                }
-            })
-        });
+                })
+            }
+            VersionOverride::Unmatched { requested } => {
+                let offered: Vec<&str> = available.iter().map(|(_, n)| n.as_str()).collect();
+                tracing::warn!(
+                    requested,
+                    offered = ?offered,
+                    "FSR: LARP_FSR_VERSION matched no available upscaler provider; using the runtime's default"
+                );
+                None
+            }
+            VersionOverride::None => None,
+        }
+    } else {
+        None
+    };
     if version.is_some() {
         if let Some(ref mut ov) = override_desc {
             version_desc.header.next = &mut ov.header;
@@ -568,27 +582,52 @@ pub(crate) fn report(frames: f64) -> String {
 }
 
 
-fn match_version_override<'a>(want: &str, available: &'a [(u64, String)]) -> Option<(u64, &'a str)> {
-    let want = want.trim();
-    if want.is_empty() {
-        return None;
+#[derive(Debug, PartialEq, Eq)]
+enum VersionOverride<'a> {
+    None,
+    Matched { id: u64, selected: &'a str },
+    Unmatched { requested: &'a str },
+}
+
+fn version_sort_key(name: &str) -> Vec<u32> {
+    name.split('.').map(|p| p.parse::<u32>().unwrap_or(0)).collect()
+}
+
+fn resolve_version_override<'a>(
+    library: ffx::Library,
+    raw: Option<&'a str>,
+    available: &'a [(u64, String)],
+) -> VersionOverride<'a> {
+    if library != ffx::Library::Amd {
+        return VersionOverride::None;
     }
-    available
+    let Some(want) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
+        return VersionOverride::None;
+    };
+    let best = available
         .iter()
-        .find(|(_, name)| {
+        .filter(|(_, name)| {
             name == want
                 || name
                     .strip_prefix(want)
                     .is_some_and(|rest| rest.starts_with('.'))
         })
-        .map(|(id, name)| (*id, name.as_str()))
+        .max_by(|(id_a, name_a), (id_b, name_b)| {
+            version_sort_key(name_a)
+                .cmp(&version_sort_key(name_b))
+                .then_with(|| id_a.cmp(id_b))
+        });
+    match best {
+        Some((id, name)) => VersionOverride::Matched { id: *id, selected: name.as_str() },
+        None => VersionOverride::Unmatched { requested: want },
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::{
-        REQUIRED, RESOURCE_COUNT, match_version_override, missing_slots, parse_pre_exposure,
-        parse_without_auto_exposure,
+        REQUIRED, RESOURCE_COUNT, VersionOverride, ffx, missing_slots, parse_pre_exposure,
+        parse_without_auto_exposure, resolve_version_override,
     };
 
     #[test]
@@ -602,19 +641,43 @@ mod tests {
     }
 
     #[test]
-    fn fsr_version_override_matches_exact_or_major_minor_prefix() {
+    fn fsr_version_override_picks_highest_matching_amd_provider_and_gates_non_amd() {
+        // Deliberately unsorted so prefix matching must pick the newest provider (4.1.2 over 4.0.1).
         let versions = vec![
+            (0x401, "4.0.1".to_string()),
             (0x412, "4.1.2".to_string()),
             (0x316, "3.1.6".to_string()),
             (0x234, "2.3.4".to_string()),
         ];
-        assert_eq!(match_version_override("4", &versions), Some((0x412, "4.1.2")));
-        assert_eq!(match_version_override(" 3.1 ", &versions), Some((0x316, "3.1.6")));
-        assert_eq!(match_version_override("3.1.6", &versions), Some((0x316, "3.1.6")));
-        assert_eq!(match_version_override("", &versions), None);
-        assert_eq!(match_version_override("   ", &versions), None);
-        assert_eq!(match_version_override("31", &versions), None);
-        assert_eq!(match_version_override("5", &versions), None);
+        assert_eq!(
+            resolve_version_override(ffx::Library::Amd, Some("4"), &versions),
+            VersionOverride::Matched { id: 0x412, selected: "4.1.2" }
+        );
+        assert_eq!(
+            resolve_version_override(ffx::Library::Amd, Some(" 3.1 "), &versions),
+            VersionOverride::Matched { id: 0x316, selected: "3.1.6" }
+        );
+        assert_eq!(
+            resolve_version_override(ffx::Library::Amd, Some("4.0.1"), &versions),
+            VersionOverride::Matched { id: 0x401, selected: "4.0.1" }
+        );
+        // Empty / unset returns None without warning.
+        assert_eq!(resolve_version_override(ffx::Library::Amd, None, &versions), VersionOverride::None);
+        assert_eq!(resolve_version_override(ffx::Library::Amd, Some("   "), &versions), VersionOverride::None);
+        // Non-AMD library (DittoSR) is always ignored.
+        assert_eq!(
+            resolve_version_override(ffx::Library::Ditto, Some("4"), &versions),
+            VersionOverride::None
+        );
+        // Unmatched / malformed values report Unmatched so create() logs a warning.
+        assert_eq!(
+            resolve_version_override(ffx::Library::Amd, Some("31"), &versions),
+            VersionOverride::Unmatched { requested: "31" }
+        );
+        assert_eq!(
+            resolve_version_override(ffx::Library::Amd, Some("5"), &versions),
+            VersionOverride::Unmatched { requested: "5" }
+        );
     }
 
     #[test]
