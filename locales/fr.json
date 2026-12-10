@@ -9,7 +9,7 @@
         "fr-LU"
     ],
     "messages": {
-        "advisor.nv_heap_fix": "[advisor] Corrigez une fois depuis PowerShell administrateur : larp.exe nv-profile --mb 2048",
+        "advisor.nv_heap_fix": "[advisor] Corrigez une fois depuis PowerShell administrateur : {0}",
         "advisor.nv_heap_warn": "[advisor] Le tas de shaders NVIDIA est à 512 Mio par défaut (risque de plantage Device Lost 0x887A0005).",
         "advisor.ram_below_rated": "[advisor] La RAM fonctionne à {0} MT/s (nominale {1} MT/s — XMP/EXPO semble désactivé dans le BIOS).",
         "controls.about.enabled": "Active la souris et le clavier du PC (les manettes marchent toujours ; LARP_CONTROLS=pad verrouille).",
@@ -310,6 +310,7 @@
         "menu.choice.auto": "auto",
         "menu.choice.balanced": "équilibré",
         "menu.choice.boost": "boost",
+        "menu.choice.custom": "personnalisé",
         "menu.choice.full": "complet",
         "menu.choice.high": "élevé",
         "menu.choice.low": "bas",
@@ -319,6 +320,7 @@
         "menu.choice.on": "activé",
         "menu.choice.performance": "performance",
         "menu.choice.quality": "qualité",
+        "menu.choice.special": "spécial",
         "menu.choice.ultra": "ultra",
         "menu.choice.ultra_performance": "ultra performance",
         "menu.choice.ultra_quality": "ultra qualité",
@@ -330,7 +332,6 @@
         "menu.hints.browse": "Haut/Bas déplacer   Gauche/Droite page   A/Entrée modifier   B/Échap fermer   F10 masquer",
         "menu.hints.edit": "Gauche/Droite choisir   A/Entrée valider   B/Échap annuler",
         "menu.note.fixed_by_env": "Fixé par {0} dans l'environnement : non modifiable ici.",
-        "menu.page.controls": "Commandes",
         "menu.page.picture": "Image",
         "menu.page.untested": "Non testé",
         "menu.page_about.picture": "Vérifié dans le code du titre.",

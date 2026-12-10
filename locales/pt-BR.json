@@ -5,7 +5,7 @@
         "pt"
     ],
     "messages": {
-        "advisor.nv_heap_fix": "[advisor] Corrija uma vez em um PowerShell de Administrador: larp.exe nv-profile --mb 2048",
+        "advisor.nv_heap_fix": "[advisor] Corrija uma vez em um PowerShell de Administrador: {0}",
         "advisor.nv_heap_warn": "[advisor] O heap de shaders da NVIDIA está no padrão de 512 MiB (pode causar falhas 0x887A0005 de perda de dispositivo).",
         "advisor.ram_below_rated": "[advisor] A RAM de desktop está operando a {0} MT/s (especificada para {1} MT/s — XMP/EXPO parece estar desativado na BIOS).",
         "controls.about.enabled": "Ativa mouse e teclado do PC (controles continuam funcionando; LARP_CONTROLS=pad bloqueia).",
@@ -306,6 +306,7 @@
         "menu.choice.auto": "automático",
         "menu.choice.balanced": "balanceado",
         "menu.choice.boost": "boost",
+        "menu.choice.custom": "personalizado",
         "menu.choice.full": "completo",
         "menu.choice.high": "alto",
         "menu.choice.low": "baixo",
@@ -315,6 +316,7 @@
         "menu.choice.on": "ativado",
         "menu.choice.performance": "desempenho",
         "menu.choice.quality": "qualidade",
+        "menu.choice.special": "especial",
         "menu.choice.ultra": "ultra",
         "menu.choice.ultra_performance": "ultra desempenho",
         "menu.choice.ultra_quality": "ultra qualidade",
@@ -326,7 +328,6 @@
         "menu.hints.browse": "Cima/Baixo   Esq/Dir página   A/Enter alterar   B/Esc fechar   F10 ocultar",
         "menu.hints.edit": "Esquerda/Direita escolher   A/Enter definir   B/Esc cancelar",
         "menu.note.fixed_by_env": "Definido por {0} no ambiente: não é alterado aqui.",
-        "menu.page.controls": "Controles",
         "menu.page.picture": "Imagem",
         "menu.page.untested": "Não testadas",
         "menu.page_about.picture": "Lidas no código do jogo.",

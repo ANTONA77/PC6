@@ -9,7 +9,7 @@
         "de-LU"
     ],
     "messages": {
-        "advisor.nv_heap_fix": "[advisor] Einmalig in einer Administrator-PowerShell beheben: larp.exe nv-profile --mb 2048",
+        "advisor.nv_heap_fix": "[advisor] Einmalig in einer Administrator-PowerShell beheben: {0}",
         "advisor.nv_heap_warn": "[advisor] Der NVIDIA-Shader-Heap steht auf Standard 512 MiB (kann 0x887A0005 Device-Lost-Abstürze auslösen).",
         "advisor.ram_below_rated": "[advisor] Desktop-RAM läuft mit {0} MT/s (Nennwert {1} MT/s — XMP/EXPO ist im BIOS offenbar aus).",
         "controls.about.enabled": "PC-Maus und -Tastatur aktivieren (Controller funktionieren weiter; LARP_CONTROLS=pad sperrt aus).",
@@ -310,6 +310,7 @@
         "menu.choice.auto": "auto",
         "menu.choice.balanced": "ausgewogen",
         "menu.choice.boost": "Boost",
+        "menu.choice.custom": "benutzerdefiniert",
         "menu.choice.full": "voll",
         "menu.choice.high": "hoch",
         "menu.choice.low": "niedrig",
@@ -319,6 +320,7 @@
         "menu.choice.on": "ein",
         "menu.choice.performance": "Leistung",
         "menu.choice.quality": "Qualität",
+        "menu.choice.special": "spezial",
         "menu.choice.ultra": "Ultra",
         "menu.choice.ultra_performance": "Ultra-Leistung",
         "menu.choice.ultra_quality": "Ultra Qualität",
@@ -330,7 +332,6 @@
         "menu.hints.browse": "Hoch/Runter bewegen   Links/Rechts Seite   A/Enter ändern   B/Esc schließen   F10 aus",
         "menu.hints.edit": "Links/Rechts wählen   A/Enter setzen   B/Esc abbrechen",
         "menu.note.fixed_by_env": "Durch {0} in der Umgebung festgelegt: hier nicht änderbar.",
-        "menu.page.controls": "Steuerung",
         "menu.page.picture": "Bild",
         "menu.page.untested": "Ungetestet",
         "menu.page_about.picture": "Im Code des Titels geprüft.",

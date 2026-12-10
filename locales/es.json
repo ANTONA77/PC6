@@ -7,7 +7,7 @@
         "es-419"
     ],
     "messages": {
-        "advisor.nv_heap_fix": "[asesor] Arréglalo una vez desde un PowerShell de administrador: larp.exe nv-profile --mb 2048",
+        "advisor.nv_heap_fix": "[asesor] Arréglalo una vez desde un PowerShell de administrador: {0}",
         "advisor.nv_heap_warn": "[asesor] La memoria de shaders de NVIDIA está en 512 MiB por defecto (puede causar cierres 0x887A0005 Device Lost).",
         "advisor.ram_below_rated": "[asesor] La RAM funciona a {0} MT/s (su valor es {1} MT/s; XMP/EXPO parece desactivado en la BIOS).",
         "controls.about.enabled": "Activa la entrada de ratón y teclado del PC (los mandos siguen funcionando; LARP_CONTROLS=pad lo bloquea).",
@@ -308,6 +308,7 @@
         "menu.choice.auto": "auto",
         "menu.choice.balanced": "equilibrado",
         "menu.choice.boost": "máximo",
+        "menu.choice.custom": "personalizado",
         "menu.choice.full": "completo",
         "menu.choice.high": "alto",
         "menu.choice.low": "bajo",
@@ -317,6 +318,7 @@
         "menu.choice.on": "sí",
         "menu.choice.performance": "rendimiento",
         "menu.choice.quality": "calidad",
+        "menu.choice.special": "especial",
         "menu.choice.ultra": "ultra",
         "menu.choice.ultra_performance": "rendimiento ultra",
         "menu.choice.ultra_quality": "ultra calidad",
@@ -328,7 +330,6 @@
         "menu.hints.browse": "Arriba/Abajo  Izq/Der página  A/Intro cambiar  B/Esc cerrar  F10 ocultar",
         "menu.hints.edit": "Izq/Der elegir   A/Intro aplicar   B/Esc cancelar",
         "menu.note.fixed_by_env": "Fijado por {0} en el entorno: aquí no se cambia.",
-        "menu.page.controls": "Controles",
         "menu.page.picture": "Imagen",
         "menu.page.untested": "Sin probar",
         "menu.page_about.picture": "Leídas en el código del juego.",
