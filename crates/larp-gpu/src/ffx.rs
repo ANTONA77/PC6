@@ -72,6 +72,7 @@ const _: () = {
 /// in, and is left in, around the call that records with it.
 pub const STATE_UNORDERED_ACCESS: u32 = 1 << 1;
 pub const STATE_COMPUTE_READ: u32 = 1 << 2;
+pub const STATE_PIXEL_READ: u32 = 1 << 3;
 pub const STATE_PIXEL_COMPUTE_READ: u32 = (1 << 3) | (1 << 2);
 
 /// `FfxApiResourceDescription`.
