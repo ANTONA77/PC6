@@ -105,6 +105,7 @@ pub(crate) mod by_hash;
 pub use by_hash::{code_key, rules_for};
 pub mod sites;
 mod container;
+mod bary_gs;
 mod counted;
 #[cfg(any(feature = "host", all(test, windows)))]
 pub mod host;
@@ -123,9 +124,11 @@ use crate::native::{HwStage, NativeProgram, RootType};
 use crate::{ShaderError, io, ir, resource, structure};
 
 pub use sampler::StaticSampler;
+pub use bary_gs::{barycentric_gs, reads_emulated_barycentrics};
 pub use lower::{
-    host_float_bits, host_nvidia, host_uses_wave32, ps_keep_waterfall_enabled, set_host_max_wave, set_host_nvidia,
-    set_ps_keep_waterfall_default,
+    EMULATED_BARYCENTRICS, EMULATED_CORNER, barycentrics_emulated, host_float_bits, host_nvidia,
+    host_uses_wave32, ps_keep_waterfall_enabled, set_emulate_barycentrics, set_host_max_wave,
+    set_host_nvidia, set_ps_keep_waterfall_default,
 };
 pub use rect::rect_list_gs;
 pub use shader::{
