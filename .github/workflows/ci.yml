@@ -45,6 +45,15 @@ jobs:
       - name: Test PR guardrail cache classification
         run: node --test .github/tests/pr-guardrails-cache.test.cjs
 
+      - name: Test anti-malware guard
+        run: node --test .github/tests/anti-malware-guard.test.cjs
+
+      - name: Scan added PR content for malware droppers
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+        env:
+          BASE_SHA: ${{ github.event_name == 'merge_group' && github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event_name == 'merge_group' && github.event.merge_group.head_sha || github.event.pull_request.head.sha }}
+        run: node .github/scripts/scan-added-lines.cjs "$BASE_SHA" "$HEAD_SHA"
       - name: Validate locales JSON files
         run: |
           if [ -d locales ]; then
@@ -508,4 +517,3 @@ jobs:
             echo "Failed under Wine: ${bad[*]}"
             exit 1
           fi
-
