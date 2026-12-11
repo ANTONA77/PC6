@@ -110,3 +110,11 @@ On builds with a supported recording-thread hook, `LARP_SUBRENDER_WORKERS` can r
 Even when `larp` finds its pipeline blobs, NVIDIA's driver can have more work to do. Its separate disk cache holds compiled shaders and evicts older entries when it approaches its size limit. In **NVIDIA Control Panel → Manage 3D settings → Global Settings → Shader Cache Size**, try a larger limit that fits your free disk space, or **Unlimited** if you have room. Keep the caches intact and compare repeat launches with the same build and settings. [NVIDIA's Shader Cache Size reference](https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/nv3D/Manage_3D_Settings_%28reference%29.htm)
 
 On `v1.1.12`, one RTX 5070 Ti user (driver 621.47) kept extra pipelines resident, selected **Unlimited**, and also moved a legacy driver cache file. The next two menu waits took 1 min 45 s and 1 min 6 s as the cache grew. Those timings include cache warming. [Setup and timings from issue #2512](https://github.com/larpcity/larp/issues/2512)
+
+---
+
+### 15. Can more than one person play on this PC, each with their own saves?
+Yes. The game's own **change profile** button on its start screen (where a console shows its account picker) opens a player picker over the picture: the players who have saves, the one playing marked, and **New player**, the first player with no saves yet, whose saves start in a folder of their own (`data\7952987A\saves\0009000000000002` and on; player 1 keeps `...0001`, the folder saves always had). **Up / Down** move, **A / Enter** plays as the player on the cursor, **B / Esc** keeps the player you had.
+- **Name a player:** **X / F2**, then type on the keys shown (pad: **A** types, **X** deletes, **LB / RB** switch the case, **Y** is done, **B** goes back) or on the keyboard (**Enter** done, **Esc** back). Up to 15 letters, digits, spaces and `- _ . '`; an empty name gives "Player N" back.
+- **Remove a player:** **Y / Delete**, asked first. Their saves are moved to `data\7952987A\removed-saves`, never deleted; the player playing now cannot be removed.
+- The names and the player last picked (who plays at the next start) are kept in `saves\players.ini`. Graphics settings (`settings.ini`) and the caches are shared by every player.
