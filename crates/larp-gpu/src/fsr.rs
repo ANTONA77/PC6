@@ -293,19 +293,20 @@ pub(crate) fn create(library: ffx::Library, desc: *const u8) -> (Context, u32) {
     let env_version = (library == ffx::Library::Amd)
         .then(|| std::env::var("LARP_FSR_VERSION").ok())
         .flatten();
-    let mut override_desc = if let Some(ref want) = env_version {
+    let requested = env_version.as_deref().map(str::trim).unwrap_or("");
+    let mut override_desc = if !requested.is_empty() {
         let available = ffx::versions(library, ffx::CREATE_UPSCALE);
-        match resolve_version_override(library, Some(want.as_str()), &available) {
+        match resolve_version_override(library, Some(requested), &available) {
             VersionOverride::Matched { id, selected } => {
                 tracing::info!(
-                    requested = want.trim(),
+                    requested,
                     selected = %selected,
                     id = format_args!("{id:#x}"),
                     "FSR: overriding upscaler version (LARP_FSR_VERSION)"
                 );
                 Some(ffx::OverrideVersion {
                     header: Header::new(ffx::OVERRIDE_VERSION),
-                    version_id: id,
+                    version: id,
                 })
             }
             VersionOverride::Unmatched { requested } => {
@@ -341,7 +342,6 @@ pub(crate) fn create(library: ffx::Library, desc: *const u8) -> (Context, u32) {
         }
     };
     memory("right before the upscaler's FidelityFX context is made");
-    let requested = env_version.as_deref().map(str::trim).unwrap_or("");
     let (mut context, result) = create_context_with_fallback(
         &mut create.header,
         &mut backend.header,
@@ -816,6 +816,10 @@ mod tests {
         ];
         assert_eq!(
             resolve_version_override(ffx::Library::Amd, Some("4"), &versions),
+            VersionOverride::Matched { id: 0x412, selected: "4.1.2" }
+        );
+        assert_eq!(
+            resolve_version_override(ffx::Library::Amd, Some(" 4 "), &versions),
             VersionOverride::Matched { id: 0x412, selected: "4.1.2" }
         );
         assert_eq!(
