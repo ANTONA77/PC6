@@ -117,3 +117,16 @@ On `v1.1.12`, one RTX 5070 Ti user (driver 621.47) kept extra pipelines resident
 ### 15. Why does `larp.exe` connect to the internet (an Akamai address) with frame generation on?
 - That connection is the NVIDIA Streamline runtime's, not LarpCity's: larp has no HTTP client, update check, or telemetry of its own, and the title's own imports cannot reach out either (audited on [#4540](https://github.com/larpcity/larp/issues/4540) against the v1.3.0 source behind that report). With frame generation active, Streamline runs inside `larp.exe`, so its traffic shows the `larp.exe` process name and an Akamai CDN address; the reporter on #4540 confirmed it was Streamline, and their runs without frame generation made no connection.
 - To stop it: turn frame generation off in `F10 → Picture`, or block outbound traffic for `larp.exe` in Windows Firewall. Note the second can break frame generation itself — Streamline is a vendor runtime inside the process, and larp does not intercept its network stack to filter it selectively.
+
+
+---
+
+### 16. How do I reset LarpCity settings on Windows without losing my saves?
+
+If F10 is unavailable, you can reset the saved settings from File Explorer.
+
+1. Close LarpCity and open the title's data folder. With the bundled Windows launchers, this is usually `Larp\\data\\7952987A\\`. With a custom launcher, check `LARP_DATA_DIR` or the `title` line in `play.log`; the title's data folder is the parent of the `storage` path shown there.
+2. Move `settings.ini` and `menu_style.ini` from that folder to a separate backup folder. Keep `saves\\` and `storage\\` in place.
+3. Launch the same profile again. LarpCity uses defaults for the missing settings files. If an old value returns, check `Larp\\options.ini` and any `LARP_*` variables set by your launcher. To undo the reset, close LarpCity and restore the original files, replacing any copies created since the reset.
+
+This does not reset key bindings, which are kept in `controls.ini`. The `loaded custom controls.ini` line in `play.log` shows which file is in use. To reset the keys too, move each loaded file to a distinct backup filename or a separate backup subfolder, and record its original path. Do not put multiple copies with the same name into one backup folder: one can overwrite the other and make it unclear which original path to restore. Restart and recheck the log; if a different fallback `controls.ini` is loaded, back up that copy separately as well. LarpCity uses default bindings only when no readable `controls.ini` candidate remains; see the `LARP_CONTROLS_INI` entry in [Environment Variables](environment-variables.md) for the search order.
